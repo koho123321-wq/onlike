@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Онлайн-доска репетитора</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #020617;
+      --bg-soft: #020617;
+      --bg-elevated: #020617;
+      --accent: #22c55e;
+      --accent-soft: rgba(34, 197, 94, 0.15);
+      --text: #e5e7eb;
+      --text-muted: #9ca3af;
+      --border: rgba(148, 163, 184, 0.4);
+      --danger: #b91c1c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #020617 0, #020617 40%, #020617 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* Навбар */
+
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(18px);
+      background: rgba(15, 23, 42, 0.88);
+      border-bottom: 1px solid rgba(15, 23, 42, 0.9);
+    }
+
+    .nav-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .nav-logo {
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-logo-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 18px rgba(34, 197, 94, 0.8);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 10px;
+      font-size: 14px;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .nav-link {
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.12s ease, color 0.12s ease, transform 0.08s ease;
+    }
+
+    .nav-link:hover {
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text);
+      transform: translateY(-1px);
+    }
+
+    .nav-link-primary {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-weight: 500;
+    }
+
+    .nav-link-primary:hover {
+      background: rgba(34, 197, 94, 0.25);
+    }
+
+    /* Контейнер */
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px 16px 40px;
+    }
+
+    /* Hero */
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2.4fr);
+      gap: 32px;
+      align-items: center;
+      padding: 12px 0 32px;
+    }
+
+    .hero-title {
+      font-size: 30px;
+      line-height: 1.15;
+      margin-bottom: 12px;
+    }
+
+    .hero-title span {
+      color: var(--accent);
+    }
+
+    .hero-subtitle {
+      font-size: 15px;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+      max-width: 460px;
+    }
+
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .badge {
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-muted);
+    }
+
+    .badge-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 16px rgba(34, 197, 94, 0.9);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 9px 16px;
+      background: rgba(15, 23, 42, 0.95);
+      color: var(--text);
+      font-size: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.1s ease, border 0.1s ease;
+      box-shadow: 0 0 0 rgba(0,0,0,0);
+      border: 1px solid rgba(55, 65, 81, 0.9);
+    }
+
+    .btn:hover {
+      background: #020617;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.9);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #022c22;
+      border-color: var(--accent);
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(34, 197, 94, 0.35);
+    }
+
+    .btn-primary:hover {
+      background: #16a34a;
+      border-color: #16a34a;
+      box-shadow: 0 14px 30px rgba(22, 163, 74, 0.45);
+    }
+
+    .btn-ghost {
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    .hero-note {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .hero-card {
+      border-radius: 18px;
+      padding: 16px;
+      background: radial-gradient(circle at top left, #0b1220 0, #020617 55%);
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.95);
+    }
+
+    .hero-card-title {
+      font-size: 14px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .hero-card-title span {
+      font-size: 12px;
+      color: var(--accent);
+    }
+
+    .hero-card-line {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .hero-card-pill {
+      margin-top: 8px;
+      font-size: 11px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--accent);
+      border: 1px dashed rgba(34, 197, 94, 0.5);
+      text-align: center;
+    }
+
+    /* Разделы */
+
+    section {
+      margin-bottom: 40px;
+    }
+
+    .section-title {
+      font-size: 20px;
+      margin-bottom: 14px;
+    }
+
+    .section-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+      max-width: 520px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: rgba(15, 23, 42, 0.95);
+      border-radius: 14px;
+      padding: 14px 14px 13px;
+      border: 1px solid rgba(31, 41, 55, 0.95);
+    }
+
+    .card-title {
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+
+    .card-text {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .card-tag {
+      display: inline-block;
+      font-size: 11px;
+      margin-top: 6px;
+      color: var(--accent);
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.1);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+
+    /* Онлайн-доска */
+
+    .board-wrapper {
+      background: rgba(15, 23, 42, 0.95);
+      border-radius: 16px;
+      padding: 12px 12px 14px;
+      border: 1px solid rgba(31, 41, 55, 0.95);
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.95);
+    }
+
+    .board-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .board-title-small {
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .board-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn-mini {
+      border: none;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+      background: rgba(15, 23, 42, 0.95);
+      color: var(--text);
+      cursor: pointer;
+      border: 1px solid rgba(55, 65, 81, 0.95);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.1s;
+    }
+
+    .btn-mini:hover {
+      background: #020617;
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.9);
+      transform: translateY(-1px);
+    }
+
+    .btn-mini-outline {
+      background: transparent;
+    }
+
+    .btn-mini-danger {
+      background: #7f1d1d;
+      border-color: #7f1d1d;
+    }
+    .btn-mini-danger:hover {
+      background: var(--danger);
+      border-color: var(--danger);
+    }
+
+    .control-wrapper {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--text-muted);
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(31, 41, 55, 0.95);
+    }
+
+    .control-wrapper input[type="color"] {
+      width: 22px;
+      height: 22px;
+      padding: 0;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .control-wrapper input[type="range"] {
+      cursor: pointer;
+    }
+
+    .board-canvas-container {
+      margin-top: 8px;
+      border-radius: 12px;
+      background: #020617;
+      border: 1px solid #020617;
+      overflow: hidden;
+      position: relative;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 420px;
+      touch-action: none;
+      background-image: radial-gradient(circle at 0 0, #111827 0, #020617 45%);
+    }
+
+    .board-footer {
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Тарифы */
+
+    .price-card {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .price-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top, rgba(34, 197, 94, 0.08), transparent 60%);
+      pointer-events: none;
+    }
+
+    .price-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 6px;
+    }
+
+    .price-main {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .price-note {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Контакты */
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.6fr);
+      gap: 18px;
+    }
+
+    .contact-list {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .contact-list a {
+      color: var(--accent);
+    }
+
+    .contact-item {
+      margin-bottom: 6px;
+    }
+
+    .contact-form {
+      background: rgba(15, 23, 42, 0.95);
+      border-radius: 14px;
+      padding: 12px 12px 11px;
+      border: 1px solid rgba(31, 41, 55, 0.95);
+    }
+
+    .field {
+      margin-bottom: 8px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      margin-bottom: 3px;
+      color: var(--text-muted);
+    }
+
+    .field input,
+    .field textarea {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid rgba(31, 41, 55, 0.95);
+      background: #020617;
+      color: var(--text);
+      font-size: 13px;
+      padding: 7px 9px;
+      outline: none;
+    }
+
+    .field input:focus,
+    .field textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.5);
+    }
+
+    .field textarea {
+      resize: vertical;
+      min-height: 70px;
+      max-height: 150px;
+    }
+
+    .contact-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 5px;
+    }
+
+    /* Футер */
+
+    .footer {
+      border-top: 1px solid rgba(15, 23, 42, 0.9);
+      padding: 12px 16px 18px;
+      font-size: 11px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    @media (max-width: 800px) {
+      .hero {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 700px) {
+      .contact-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .hero-title {
+        font-size: 24px;
+      }
+
+      canvas {
+        height: 320px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- НАВБАР -->
+  <header class="nav">
+    <div class="nav-inner">
+      <div class="nav-logo">
+        <span class="nav-logo-dot"></span>
+        <span>ОНЛАЙН-ДОСКА</span>
+      </div>
+      <nav class="nav-links">
+        <a href="#home" class="nav-link">Главная</a>
+        <a href="#board" class="nav-link">Доска</a>
+        <a href="#about" class="nav-link">О занятиях</a>
+        <a href="#pricing" class="nav-link">Тарифы</a>
+        <a href="#contact" class="nav-link nav-link-primary">Записаться</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- HERO -->
+    <section id="home" class="hero">
+      <div>
+        <!-- ТУТ МЕНЯЕШЬ ИМЯ И ПРЕДМЕТЫ -->
+        <h1 class="hero-title">
+          Привет! Я <span>Иван Петров</span> — онлайн-репетитор по математике и информатике.
+        </h1>
+        <p class="hero-subtitle">
+          Проводим занятия прямо на этой странице: объяснения, задачи и онлайн-доска
+          для совместного решения примеров в реальном времени.
+        </p>
+
+        <div class="hero-badges">
+          <div class="badge">
+            <span class="badge-dot"></span>
+            <span>Опыт преподавания: 4+ года</span>
+          </div>
+          <div class="badge">
+            🎯 Подготовка к ОГЭ / ЕГЭ / контрольным
+          </div>
+          <div class="badge">
+            ⏱ Уроки по 60 или 90 минут
+          </div>
+        </div>
+
+        <div class="hero-actions">
+          <button class="btn btn-primary" data-scroll="#board">
+            ✏️ Открыть доску
+          </button>
+          <button class="btn btn-ghost" data-scroll="#contact">
+            📩 Записаться на пробный урок
+          </button>
+        </div>
+
+        <div class="hero-note">
+          На доске можно рисовать и писать как на обычной. Для совместной работы со
+          студентом обычно достаточно демонстрации экрана или общей видеосвязи.
+        </div>
+      </div>
+
+      <aside class="hero-card">
+        <div class="hero-card-title">
+          Онлайн-урок: как это выглядит
+          <span>пример</span>
+        </div>
+        <div class="hero-card-line">
+          <span>🎧 Связь:</span>
+          <span>Discord / Zoom / Skype</span>
+        </div>
+        <div class="hero-card-line">
+          <span>📋 Формат:</span>
+          <span>объяснение теории + разбор задач на доске</span>
+        </div>
+        <div class="hero-card-line">
+          <span>🧮 Уровень:</span>
+          <span>школьная программа + подготовка к экзаменам</span>
+        </div>
+        <div class="hero-card-pill">
+          Во время занятия я веду конспект прямо на доске — ученик видит все шаги и
+          может задавать вопросы в любой момент.
+        </div>
+      </aside>
+    </section>
+
+    <!-- О ЗАНЯТИЯХ -->
+    <section id="about">
+      <h2 class="section-title">Как проходят занятия</h2>
+      <p class="section-subtitle">
+        Акцент на понимание, а не на зазубривание. Использую простые схемы, цветные
+        пометки на доске и живые примеры, чтобы формулы и правила было легко запомнить.
+      </p>
+      <div class="cards">
+        <div class="card">
+          <div class="card-title">Разбор пробелов в теме</div>
+          <div class="card-text">
+            Начинаем с короткой диагностики: смотрим, что получается, а что вызывает
+            сложности. По результатам строим план занятий и выбираем приоритетные темы.
+          </div>
+          <span class="card-tag">Индивидуальный план</span>
+        </div>
+        <div class="card">
+          <div class="card-title">Живая онлайн-доска</div>
+          <div class="card-text">
+            Я решаю задачи на доске, комментирую каждый шаг. Ученику тоже даю «маркер» —
+            он пробует решать сам, а я сразу подсказываю и исправляю.
+          </div>
+          <span class="card-tag">Совместная работа</span>
+        </div>
+        <div class="card">
+          <div class="card-title">Домашние задания и обратная связь</div>
+          <div class="card-text">
+            При необходимости даю домашку и разбираю её на следующем уроке. Можно
+            прислать фото решения между занятиями — подскажу, где ошибка.
+          </div>
+          <span class="card-tag">Поддержка между уроками</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ОНЛАЙН-ДОСКА -->
+    <section id="board">
+      <h2 class="section-title">Онлайн-доска</h2>
+      <p class="section-subtitle">
+        На этой доске мы будем решать задачи, чертить графики и выписывать формулы.
+        Доска работает и на компьютере, и на телефоне / планшете.
+      </p>
+
+      <div class="board-wrapper">
+        <div class="board-header">
+          <div class="board-title-small">Доска для занятия</div>
+          <div class="board-toolbar">
+            <button class="btn-mini" id="penBtn">✏️ Карандаш</button>
+            <button class="btn-mini btn-mini-outline" id="eraserBtn">🧽 Ластик</button>
+            <div class="control-wrapper">
+              <span>Цвет</span>
+              <input type="color" id="colorPicker" value="#22c55e" />
+            </div>
+            <div class="control-wrapper">
+              <span>Толщина</span>
+              <input type="range" id="sizeRange" min="1" max="40" value="6" />
+            </div>
+            <button class="btn-mini btn-mini-danger" id="clearBtn">🗑 Очистить</button>
+            <button class="btn-mini btn-mini-outline" id="saveBtn">💾 PNG</button>
+          </div>
+        </div>
+
+        <div class="board-canvas-container">
+          <canvas id="boardCanvas"></canvas>
+        </div>
+
+        <div class="board-footer">
+          <span>ЛКМ / палец — рисовать. Переключайтесь между карандашом и ластиком при необходимости.</span>
+          <span>Чтобы сохранить конспект, нажмите «PNG» — файл скачивается как изображение.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ТАРИФЫ -->
+    <section id="pricing">
+      <h2 class="section-title">Тарифы и формат</h2>
+      <p class="section-subtitle">
+        Ниже примерные варианты. Итоговую программу и расписание согласуем лично — под ваш уровень и цели.
+      </p>
+      <div class="cards">
+        <div class="card price-card">
+          <div class="price-row">
+            <div class="card-title">Стандартный урок</div>
+            <!-- ТУТ МЕНЯЕШЬ ЦЕНУ -->
+            <div class="price-main">1200 ₽</div>
+          </div>
+          <div class="card-text">
+            60 минут индивидуального занятия. Подходит для регулярных уроков 1–2 раза в
+            неделю, разбор текущих тем и домашки.
+          </div>
+          <span class="card-tag">60 минут</span>
+          <div class="price-note">Онлайн-формат, конспект сохраняется на доске / скриншотом.</div>
+        </div>
+        <div class="card price-card">
+          <div class="price-row">
+            <div class="card-title">Углублённый урок</div>
+            <div class="price-main">1700 ₽</div>
+          </div>
+          <div class="card-text">
+            90 минут с дополнительной практикой и разбором сложных задач. Хорошо
+            подходит для подготовки к экзаменам.
+          </div>
+          <span class="card-tag">90 минут</span>
+          <div class="price-note">Рекомендую при подготовке к ОГЭ / ЕГЭ и важным контрольным.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- КОНТАКТЫ -->
+    <section id="contact">
+      <h2 class="section-title">Связаться и записаться</h2>
+      <p class="section-subtitle">
+        Напишите мне в удобный мессенджер или оставьте заявку через форму — я отвечу,
+        уточню цели и предложу варианты расписания.
+      </p>
+
+      <div class="contact-grid">
+        <div class="contact-list">
+          <!-- ТУТ МЕНЯЕШЬ КОНТАКТЫ -->
+          <div class="contact-item">
+            📱 Telegram: <a href="https://t.me/your_nickname" target="_blank">@your_nickname</a>
+          </div>
+          <div class="contact-item">
+            💬 WhatsApp: <a href="https://wa.me/70000000000" target="_blank">+7&nbsp;000&nbsp;000-00-00</a>
+          </div>
+          <div class="contact-item">
+            ✉️ Email: <a href="mailto:tutor@example.com">tutor@example.com</a>
+          </div>
+          <div class="contact-item">
+            🕒 Часовой пояс: по договорённости (онлайн-формат).
+          </div>
+          <div class="contact-item">
+            🎓 Работаю с: 7–11 классами и студентами первых курсов.
+          </div>
+        </div>
+
+        <form
+          class="contact-form"
+          action="mailto:tutor@example.com"
+          method="post"
+          enctype="text/plain"
+        >
+          <div class="field">
+            <label for="name">Имя ученика</label>
+            <input id="name" name="Имя" type="text" placeholder="Например, Мария" required />
+          </div>
+          <div class="field">
+            <label for="grade">Класс / уровень</label>
+            <input id="grade" name="Класс" type="text" placeholder="8 класс, ЕГЭ, 1 курс и т.п." />
+          </div>
+          <div class="field">
+            <label for="contact-way">Как с вами связаться</label>
+            <input
+              id="contact-way"
+              name="Контакт"
+              type="text"
+              placeholder="Телефон, Telegram, WhatsApp..."
+              required
+            />
+          </div>
+          <div class="field">
+            <label for="message">Кратко о запросе</label>
+            <textarea
+              id="message"
+              name="Сообщение"
+              placeholder="По каким темам нужна помощь, сроки, формат..."
+            ></textarea>
+          </div>
+          <button class="btn btn-primary" type="submit">
+            📩 Отправить заявку
+          </button>
+          <div class="contact-hint">
+            Нажимая на кнопку, вы открываете почтовый клиент с готовым письмом — достаточно нажать «Отправить».
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    © <span id="year"></span> Личный сайт репетитора. Онлайн-занятия и доска для совместной работы.
+  </footer>
+
+  <!-- СКРИПТ ДОСКИ + МЕЛКИЕ СКРИПТЫ -->
+  <script>
+    // Год в футере
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    // Плавный скролл по кнопкам data-scroll
+    document.querySelectorAll("[data-scroll]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.getAttribute("data-scroll");
+        const el = document.querySelector(target);
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    });
+
+    // Онлайн-доска
+    const canvas = document.getElementById("boardCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const penBtn = document.getElementById("penBtn");
+    const eraserBtn = document.getElementById("eraserBtn");
+    const colorPicker = document.getElementById("colorPicker");
+    const sizeRange = document.getElementById("sizeRange");
+    const clearBtn = document.getElementById("clearBtn");
+    const saveBtn = document.getElementById("saveBtn");
+
+    let isDrawing = false;
+    let lastX = 0;
+    let lastY = 0;
+    let brushColor = colorPicker.value;
+    let brushSize = parseInt(sizeRange.value, 10);
+    let isEraser = false;
+
+    function setActiveToolButton() {
+      if (isEraser) {
+        eraserBtn.classList.remove("btn-mini-outline");
+        penBtn.classList.add("btn-mini-outline");
+      } else {
+        penBtn.classList.remove("btn-mini-outline");
+        eraserBtn.classList.add("btn-mini-outline");
+      }
+    }
+
+    setActiveToolButton();
+
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      const tempCanvas = document.createElement("canvas");
+      const tempCtx = tempCanvas.getContext("2d");
+
+      // сохраняем старый рисунок
+      tempCanvas.width = canvas.width;
+      tempCanvas.height = canvas.height;
+      tempCtx.drawImage(canvas, 0, 0);
+
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+
+      // делаем 1 единицу = 1 CSS-пиксель
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+
+      // возвращаем старый рисунок
+      ctx.drawImage(tempCanvas, 0, 0);
+    }
+
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function getCanvasPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.clientX !== undefined ? e.clientX : e.touches[0].clientX;
+      const clientY = e.clientY !== undefined ? e.clientY : e.touches[0].clientY;
+      return {
+        x: clientX - rect.left,
+        y: clientY - rect.top,
+      };
+    }
+
+    function startDrawing(e) {
+      e.preventDefault();
+      isDrawing = true;
+      const pos = getCanvasPos(e);
+      lastX = pos.x;
+      lastY = pos.y;
+    }
+
+    function stopDrawing(e) {
+      if (!isDrawing) return;
+      e && e.preventDefault();
+      isDrawing = false;
+      ctx.beginPath();
+    }
+
+    function draw(e) {
+      if (!isDrawing) return;
+      e.preventDefault();
+
+      const pos = getCanvasPos(e);
+      const x = pos.x;
+      const y = pos.y;
+
+      if (isEraser) {
+        ctx.globalCompositeOperation = "destination-out";
+        ctx.strokeStyle = "rgba(0,0,0,1)";
+      } else {
+        ctx.globalCompositeOperation = "source-over";
+        ctx.strokeStyle = brushColor;
+      }
+
+      ctx.lineWidth = brushSize;
+      ctx.beginPath();
+      ctx.moveTo(lastX, lastY);
+      ctx.lineTo(x, y);
+      ctx.stroke();
+
+      lastX = x;
+      lastY = y;
+    }
+
+    canvas.addEventListener("pointerdown", startDrawing);
+    canvas.addEventListener("pointermove", draw);
+    window.addEventListener("pointerup", stopDrawing);
+    canvas.addEventListener("pointerleave", stopDrawing);
+
+    penBtn.addEventListener("click", () => {
+      isEraser = false;
+      setActiveToolButton();
+    });
+
+    eraserBtn.addEventListener("click", () => {
+      isEraser = true;
+      setActiveToolButton();
+    });
+
+    colorPicker.addEventListener("input", (e) => {
+      brushColor = e.target.value;
+      isEraser = false;
+      setActiveToolButton();
+    });
+
+    sizeRange.addEventListener("input", (e) => {
+      brushSize = parseInt(e.target.value, 10);
+    });
+
+    clearBtn.addEventListener("click", () => {
+      const rect = canvas.getBoundingClientRect();
+      ctx.clearRect(0, 0, rect.width, rect.height);
+    });
+
+    saveBtn.addEventListener("click", () => {
+      const dataURL = canvas.toDataURL("image/png");
+      const link = document.createElement("a");
+      link.href = dataURL;
+      link.download = "lesson-board.png";
+      link.click();
+    });
+  </script>
+</body>
+</html>
